@@ -1,0 +1,54 @@
+name: Build Infernus
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Locate pom.xml
+        id: pom
+        run: |
+          POM=$(find . -name pom.xml -not -path '*/target/*' | head -n 1)
+          if [ -z "$POM" ]; then
+            echo "No pom.xml found in the repository. Files present:"
+            find . -maxdepth 3 -not -path './.git/*'
+            exit 1
+          fi
+          echo "Using $POM"
+          echo "dir=$(dirname "$POM")" >> "$GITHUB_OUTPUT"
+
+      - name: Build with Maven
+        run: mvn -B clean package -f "${{ steps.pom.outputs.dir }}/pom.xml"
+
+      - name: Upload plugin jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Infernus
+          path: ${{ steps.pom.outputs.dir }}/target/Infernus-*.jar
+          if-no-files-found: error
+
+      - name: Attach jar to release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.pom.outputs.dir }}/target/Infernus-*.jar
