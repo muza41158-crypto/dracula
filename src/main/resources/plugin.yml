@@ -1,0 +1,14 @@
+name: Infernus
+version: 1.0.0
+main: dev.infernus.InfernusPlugin
+api-version: '1.21'
+description: INFERNUS - The Legendary Flame Sword
+author: Infernus
+commands:
+  infernus:
+    description: INFERNUS admin command
+    usage: /<command> <give|level|reset> [...]
+permissions:
+  infernus.admin:
+    description: Use /infernus admin commands
+    default: op
