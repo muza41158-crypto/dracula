@@ -1,6 +1,0 @@
-name: INFERNUS
-version: '1.0.0'
-main: ge.infernus.InfernusPlugin
-bootstrapper: ge.infernus.InfernusBootstrap
-api-version: '26.4'
-description: INFERNUS - The Blade of Hades
